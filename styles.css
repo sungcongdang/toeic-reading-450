@@ -1,0 +1,1256 @@
+:root {
+  --primary: #4F46E5;
+  --primary-dark: #4338CA;
+  --primary-soft: #EEF2FF;
+  --accent: #EA580C;
+  --accent-soft: #FFF7ED;
+  --success: #059669;
+  --success-soft: #ECFDF5;
+  --danger: #DC2626;
+  --danger-soft: #FEF2F2;
+  --bg: #F4F6FB;
+  --card: #FFFFFF;
+  --text: #0F172A;
+  --text-muted: #64748B;
+  --border: #E2E8F0;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 24px rgba(79, 70, 229, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  overscroll-behavior-y: none;
+}
+
+/* Khung hiển thị đẹp cả trên iPhone 15 Plus (430x932) lẫn trình duyệt máy tính văn phòng */
+.app-shell {
+  max-width: 520px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
+}
+
+/* HEADER TỐI ƯU SAFE-AREA CHO DYNAMIC ISLAND IPHONE 15 PLUS */
+.top-header {
+  background: linear-gradient(135deg, #4F46E5 0%, #6D28D9 100%);
+  color: #FFFFFF;
+  padding: calc(env(safe-area-inset-top, 12px) + 14px) 18px 16px;
+  border-bottom-left-radius: 24px;
+  border-bottom-right-radius: 24px;
+  box-shadow: var(--shadow-md);
+  z-index: 20;
+}
+
+.header-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.app-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.18);
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+
+.app-title {
+  margin: 4px 0 0;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.streak-pill {
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  padding: 7px 13px;
+  border-radius: 99px;
+  font-weight: 800;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.overall-progress-wrap {
+  margin-top: 12px;
+}
+
+.overall-progress-bar {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.overall-progress-fill {
+  height: 100%;
+  background: #34D399;
+  border-radius: 99px;
+  transition: width 0.35s ease;
+}
+
+.overall-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-top: 6px;
+  opacity: 0.92;
+  font-weight: 500;
+}
+
+/* VÙNG CUỘN NỘI DUNG */
+.main-content {
+  flex: 1;
+  padding: 16px 16px calc(env(safe-area-inset-bottom, 16px) + 86px);
+}
+
+.tab-view {
+  display: none;
+  animation: fadeIn 0.2s ease;
+}
+
+.tab-view.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* BANNER THÔNG BÁO TỰ LÙI LỊCH */
+.shift-banner {
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  color: #92400E;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.45;
+}
+
+/* HERO CARD BÀI HỌC HÔM NAY */
+.today-hero-card {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.hero-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.phase-chip {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+
+.date-chip {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.day-switcher-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0 10px;
+  background: #F8FAFC;
+  border-radius: 14px;
+  padding: 8px;
+  border: 1px solid #EEF2F6;
+}
+
+.icon-nav-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: #FFFFFF;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-nav-btn:active {
+  transform: scale(0.95);
+}
+
+.day-switcher-center {
+  text-align: center;
+}
+
+.lesson-day-number {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.lesson-ets-ref {
+  font-size: 12px;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.unit-title {
+  font-size: 17px;
+  font-weight: 800;
+  margin: 8px 0 6px;
+  line-height: 1.35;
+}
+
+.unit-focus {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  margin: 0 0 14px;
+}
+
+.hero-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-busy {
+  padding: 11px 10px;
+  border-radius: 12px;
+  border: 1px solid #FED7AA;
+  background: #FFF7ED;
+  color: #C2410C;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-complete-day {
+  padding: 11px 10px;
+  border-radius: 12px;
+  border: none;
+  background: var(--primary);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-complete-day.completed {
+  background: var(--success);
+}
+
+/* ĐỒNG HỒ BẤM GIỜ 15 - 30 - 15 */
+.timer-card {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.timer-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.preset-btn {
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 7px 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.preset-btn span {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.preset-btn.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.timer-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0F172A;
+  color: #FFFFFF;
+  padding: 10px 14px;
+  border-radius: 14px;
+}
+
+.timer-clock {
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+.timer-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-timer-start {
+  background: #10B981;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.btn-timer-reset {
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* SUB-TABS 3 NHỊP */
+.substep-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #E2E8F0;
+  padding: 4px;
+  border-radius: 13px;
+  margin-bottom: 14px;
+}
+
+.substep-tab {
+  border: none;
+  background: transparent;
+  padding: 9px 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #475569;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.substep-tab.active {
+  background: #FFFFFF;
+  color: var(--primary);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.subtab-panel {
+  display: none;
+}
+
+.subtab-panel.active {
+  display: block;
+}
+
+.panel-guide-box {
+  background: #EEF2FF;
+  border-left: 4px solid var(--primary);
+  padding: 11px 13px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  margin-bottom: 14px;
+}
+
+/* THẺ CÂU HỎI PART 5 */
+.q-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 15px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.q-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.q-num {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+
+.bookmark-btn {
+  border: 1px solid var(--border);
+  background: #F8FAFC;
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.bookmark-btn.saved {
+  background: #FEF3C7;
+  border-color: #F59E0B;
+  color: #B45309;
+}
+
+.q-stem {
+  font-size: 15.5px;
+  font-weight: 600;
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.q-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 390px) {
+  .q-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+.opt-btn {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  background: #F8FAFC;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.opt-btn.correct {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: #065F46;
+}
+
+.opt-btn.wrong {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: #991B1B;
+}
+
+.q-explain {
+  margin-top: 12px;
+  padding: 11px 12px;
+  background: #F8FAFC;
+  border-radius: 11px;
+  border: 1px dashed #CBD5E1;
+  font-size: 13.5px;
+}
+
+.q-collocation-tag {
+  display: inline-block;
+  background: #FFF7ED;
+  color: #C2410C;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+
+/* SỔ TỔNG HỢP CÂU CẦN CHÉP PART 5 */
+.notebook-summary-card {
+  background: #FFFBEB;
+  border: 1.5px solid #FCD34D;
+  border-radius: 16px;
+  padding: 15px;
+  margin-top: 16px;
+}
+
+.notebook-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  color: #92400E;
+  margin-bottom: 10px;
+}
+
+.badge-count {
+  background: #F59E0B;
+  color: #FFFFFF;
+  font-size: 12px;
+  padding: 2px 9px;
+  border-radius: 99px;
+}
+
+.notebook-item-copy {
+  background: #FFFFFF;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  border-left: 3px solid #F59E0B;
+}
+
+/* CHẾ ĐỘ SỔ CHÉP TAY THÔNG MINH (NHỊP 2) */
+.handwriting-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 7px 11px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tap-hint {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0 0 12px;
+}
+
+.meaning-toast {
+  position: sticky;
+  top: 10px;
+  z-index: 30;
+  background: #0F172A;
+  color: #FFFFFF;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+}
+
+.passage-card {
+  background: #FFFDF9;
+  border: 1.5px solid #E7E5E4;
+  border-radius: 18px;
+  padding: 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.passage-badge {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.passage-title {
+  margin: 8px 0 6px;
+  font-size: 16.5px;
+  font-weight: 800;
+}
+
+.passage-tip {
+  font-size: 13px;
+  color: #9A3412;
+  background: #FFF7ED;
+  padding: 8px 11px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+.passage-reading-box {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.95;
+  color: #1E293B;
+}
+
+.passage-reading-box p {
+  margin: 0 0 14px;
+}
+
+.slash-mark {
+  color: #94A3B8;
+  font-weight: 800;
+  padding: 0 3px;
+  font-family: -apple-system, sans-serif;
+}
+
+.hide-slashes .slash-mark {
+  display: none;
+}
+
+.sv-mark {
+  border-bottom: 2.5px solid #4F46E5;
+  font-weight: 700;
+  color: #1E1B4B;
+  padding-bottom: 1px;
+}
+
+.hide-sv .sv-mark {
+  border-bottom: none;
+  font-weight: inherit;
+  color: inherit;
+}
+
+.hl-mark {
+  background: #FFEDD5;
+  color: #C2410C;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  border-bottom: 1.5px dotted #EA580C;
+}
+
+.hide-hl .hl-mark {
+  background: transparent;
+  color: inherit;
+  font-weight: inherit;
+  border-bottom: none;
+  padding: 0;
+}
+
+.translation-details {
+  margin-top: 12px;
+  border-top: 1px dashed #D6D3D1;
+  padding-top: 10px;
+  font-size: 14px;
+}
+
+.translation-details summary {
+  font-weight: 700;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+/* NHỊP 3: BẢNG PARAPHRASE & FLASHCARD */
+.view-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.mode-btn {
+  padding: 10px 8px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  background: var(--primary);
+  color: #FFFFFF;
+  border-color: var(--primary);
+}
+
+.para-table {
+  width: 100%;
+  background: var(--card);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-collapse: collapse;
+}
+
+.para-table th {
+  background: #EEF2FF;
+  color: var(--primary);
+  font-size: 12.5px;
+  text-align: left;
+  padding: 10px 12px;
+}
+
+.para-table td {
+  padding: 11px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  vertical-align: top;
+}
+
+.para-src {
+  font-weight: 800;
+  color: #0F172A;
+}
+
+.para-target {
+  font-weight: 700;
+  color: #059669;
+}
+
+.para-vi {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.flashcard-stage {
+  background: linear-gradient(145deg, #FFFFFF 0%, #EEF2FF 100%);
+  border: 2px solid #C7D2FE;
+  border-radius: 22px;
+  min-height: 210px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+}
+
+.flashcard-side-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+}
+
+.flashcard-main-text {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.flashcard-sub-text {
+  font-size: 14.5px;
+  color: var(--text-muted);
+}
+
+.flashcard-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.fc-nav-btn {
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* TAB 2: CẤU HÌNH LỘ TRÌNH 3-4 THÁNG & TIMELINE */
+.schedule-config-card, .studio-card, .vault-card {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+}
+
+.section-heading {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.section-sub {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+.plan-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.plan-opt-btn {
+  padding: 12px 10px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border);
+  background: #F8FAFC;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.plan-opt-btn strong {
+  font-size: 14.5px;
+}
+
+.plan-opt-btn span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.plan-opt-btn.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.date-input, .text-input, .textarea-input {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  font-size: 15px;
+  font-family: inherit;
+  background: #F8FAFC;
+}
+
+.weekday-picker {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.wd-btn {
+  padding: 9px 0;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: #FFFFFF;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.wd-btn.rest-active {
+  background: #FFF7ED;
+  border-color: #F97316;
+  color: #C2410C;
+}
+
+.helper-note {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.reschedule-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.action-tile-btn {
+  padding: 11px 10px;
+  border-radius: 13px;
+  border: 1px solid #C7D2FE;
+  background: #EEF2FF;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.action-tile-btn span {
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--primary-dark);
+}
+
+.action-tile-btn small {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.phase-filter-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+}
+
+.phase-filter-chip {
+  white-space: nowrap;
+  padding: 7px 13px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.phase-filter-chip.active {
+  background: var(--primary);
+  color: #FFFFFF;
+  border-color: var(--primary);
+}
+
+.timeline-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 13px 14px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.timeline-item.is-today {
+  border: 2px solid var(--primary);
+  box-shadow: var(--shadow-md);
+}
+
+.timeline-item.is-done {
+  background: #F0FDF4;
+  border-color: #BBF7D0;
+}
+
+.tl-left {
+  flex: 1;
+  cursor: pointer;
+}
+
+.tl-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.tl-day-badge {
+  background: var(--primary-soft);
+  color: var(--primary);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.tl-date {
+  color: var(--text-muted);
+}
+
+.tl-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.tl-ets {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.tl-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+}
+
+.btn-pick-date {
+  border: 1px solid var(--border);
+  background: #F8FAFC;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* TAB 3: STUDIO TỰ NGẮT CỤM */
+.studio-btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.btn-primary-full {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  background: var(--primary);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.btn-secondary-save {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.custom-preview-box {
+  margin-top: 14px;
+  padding: 14px;
+  background: #FFFDF9;
+  border: 1.5px solid #E7E5E4;
+  border-radius: 14px;
+}
+
+.preview-header {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+
+/* TAB 4: HƯỚNG DẪN IPHONE 15 PLUS */
+.iphone-install-card {
+  background: linear-gradient(145deg, #1E1B4B 0%, #312E81 100%);
+  color: #FFFFFF;
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.install-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.18);
+  padding: 4px 10px;
+  border-radius: 99px;
+  margin-bottom: 8px;
+}
+
+.iphone-install-card h3 {
+  margin: 4px 0 10px;
+  font-size: 17px;
+}
+
+.install-steps {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.install-note {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.9;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.vault-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sub-heading {
+  font-size: 16px;
+  font-weight: 800;
+  margin: 0 0 10px;
+}
+
+.btn-text-small {
+  border: 1px solid var(--border);
+  background: #F8FAFC;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* BOTTOM NAVIGATION CHUẨN IOS */
+.bottom-tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 520px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 8px 8px calc(env(safe-area-inset-bottom, 10px) + 6px);
+  z-index: 40;
+}
+
+.nav-item {
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: #64748B;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+.nav-icon {
+  font-size: 20px;
+}
+
+.nav-label {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nav-item.active {
+  color: var(--primary);
+}
+
+/* MODAL SẮP XẾP LỊCH */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 60;
+}
+
+.modal-sheet {
+  background: #FFFFFF;
+  width: 100%;
+  max-width: 520px;
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  padding: 20px 18px calc(env(safe-area-inset-bottom, 16px) + 16px);
+}
+
+.modal-desc {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  margin: 4px 0 14px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.btn-modal-cancel {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #F8FAFC;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-modal-confirm {
+  flex: 2;
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  background: var(--primary);
+  color: #FFFFFF;
+  font-weight: 700;
+  cursor: pointer;
+}

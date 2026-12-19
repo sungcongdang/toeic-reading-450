@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Reading 450+ • Sổ Chép Tay TOEIC</title>
+
+  <!-- Cấu hình PWA toàn màn hình chuẩn iPhone 15 Plus (iOS Safari) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Reading 450+" />
+  <meta name="theme-color" content="#4F46E5" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- HEADER CỐ ĐỊNH TRÊN CÙNG (Tối ưu Dynamic Island iPhone 15 Plus) -->
+    <header class="top-header">
+      <div class="header-main">
+        <div>
+          <span class="app-eyebrow" id="headerPlanBadge">LỘ TRÌNH 3 THÁNG (90 NGÀY)</span>
+          <h1 class="app-title">TOEIC Reading 450+</h1>
+        </div>
+        <div class="streak-pill" id="streakDisplay" title="Số bài đã hoàn thành">
+          <span class="streak-fire">🔥</span>
+          <span id="completedCountText">0/90</span>
+        </div>
+      </div>
+
+      <!-- Thanh tiến độ tổng -->
+      <div class="overall-progress-wrap">
+        <div class="overall-progress-bar">
+          <div class="overall-progress-fill" id="overallProgressFill" style="width: 0%"></div>
+        </div>
+        <div class="overall-progress-meta">
+          <span id="estimatedScoreText">Mức hiện tại: ~245/495</span>
+          <span id="finishDateText">Dự kiến xong: --/--</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- NỘI DUNG CHÍNH CUỘN MƯỢT -->
+    <main class="main-content" id="mainScrollArea">
+
+      <!-- ==================== TAB 1: BÀI HỌC HÔM NAY ==================== -->
+      <section id="tab-today" class="tab-view active">
+        <!-- Banner thông báo tự động lùi lịch nếu có ngày bận chưa tích xong -->
+        <div id="autoShiftNotice" class="shift-banner hidden"></div>
+
+        <!-- Thẻ điều hướng Ngày học đang xem -->
+        <div class="today-hero-card">
+          <div class="hero-top-row">
+            <span class="phase-chip" id="todayPhaseChip">Giai đoạn 1</span>
+            <span class="date-chip" id="todayRealDateChip">Hôm nay • 19/12/2026</span>
+          </div>
+
+          <div class="day-switcher-row">
+            <button class="icon-nav-btn" id="prevLessonBtn" aria-label="Bài trước">‹</button>
+            <div class="day-switcher-center">
+              <div class="lesson-day-number" id="todayLessonLabel">BÀI NGÀY 1</div>
+              <div class="lesson-ets-ref" id="todayEtsRef">ETS Test 1 • Q101–110 & Q131–138</div>
+            </div>
+            <button class="icon-nav-btn" id="nextLessonBtn" aria-label="Bài sau">›</button>
+          </div>
+
+          <h2 class="unit-title" id="todayUnitTitle">Từ loại, Liên từ & Email Thông báo</h2>
+          <p class="unit-focus" id="todayUnitFocus"></p>
+
+          <!-- Nút hành động nhanh khi bận hoặc hoàn thành -->
+          <div class="hero-actions">
+            <button class="btn-busy" id="markBusyTodayBtn">
+              ⏸ Hôm nay chị bận (Lùi 1 ngày)
+            </button>
+            <button class="btn-complete-day" id="toggleDayCompleteBtn">
+              ✓ Hoàn thành Bài này
+            </button>
+          </div>
+        </div>
+
+        <!-- ĐỒNG HỒ BẤM GIỜ 15 - 30 - 15 TRONG GIỜ LÀM -->
+        <div class="timer-card">
+          <div class="timer-presets">
+            <button class="preset-btn active" data-minutes="15" data-step="1">Nhịp 1 • 15p<span>Part 5</span></button>
+            <button class="preset-btn" data-minutes="30" data-step="2">Nhịp 2 • 30p<span>Chép tay</span></button>
+            <button class="preset-btn" data-minutes="15" data-step="3">Nhịp 3 • 15p<span>Từ đồng nghĩa</span></button>
+          </div>
+          <div class="timer-controls-row">
+            <div class="timer-clock" id="timerClockDisplay">15:00</div>
+            <div class="timer-btns">
+              <button class="btn-timer-start" id="timerStartPauseBtn">▶ Bắt đầu</button>
+              <button class="btn-timer-reset" id="timerResetBtn">↺</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BỘ CHUYỂN 3 NHỊP HỌC TRONG NGÀY -->
+        <div class="substep-tabs">
+          <button class="substep-tab active" data-subtab="step1">1. Part 5 (15p)</button>
+          <button class="substep-tab" data-subtab="step2">2. Sổ Chép Tay (30p)</button>
+          <button class="substep-tab" data-subtab="step3">3. Paraphrase (15p)</button>
+        </div>
+
+        <!-- NHỊP 1: PART 5 QUIZ + TỰ GOM CÂU CẦN CHÉP -->
+        <div id="subtab-step1" class="subtab-panel active">
+          <div class="panel-guide-box">
+            <strong>Cách làm Nhịp 1:</strong> Chạm chọn nhanh đáp án trong 5 phút. App chấm ngay và <strong>tự động đóng khung những câu chị làm sai</strong> ở cuối để chị chép vào <em>Phần 1 (Đầu sổ)</em>.
+          </div>
+          <div id="part5ListContainer"></div>
+
+          <div class="notebook-summary-card" id="wrongPart5Box">
+            <div class="notebook-card-header">
+              <span>✍️ Danh sách câu cần chép vào Đầu sổ</span>
+              <span class="badge-count" id="wrongCountBadge">0 câu</span>
+            </div>
+            <div id="wrongPart5Content" class="notebook-card-body">
+              Chị hãy chọn đáp án ở trên, câu nào sai hoặc chị bấm "Lưu vào sổ" sẽ hiện gọn ở đây để chị nhìn chép!
+            </div>
+          </div>
+        </div>
+
+        <!-- NHỊP 2: CHẾ ĐỘ SỔ CHÉP TAY THÔNG MINH -->
+        <div id="subtab-step2" class="subtab-panel">
+          <div class="handwriting-toolbar">
+            <label class="toggle-pill">
+              <input type="checkbox" id="toggleSlash" checked />
+              <span>Vạch ngắt cụm <b>/</b></span>
+            </label>
+            <label class="toggle-pill">
+              <input type="checkbox" id="toggleSV" checked />
+              <span>Gạch chân <b>S–V</b></span>
+            </label>
+            <label class="toggle-pill">
+              <input type="checkbox" id="toggleHighlight" checked />
+              <span>Cụm ăn điểm</span>
+            </label>
+          </div>
+          <p class="tap-hint">💡 Chạm vào bất kỳ <strong>cụm chữ màu cam/đỏ</strong> nào trong bài để bật nghĩa tiếng Việt ngay tại chỗ!</p>
+
+          <div id="tooltipPopup" class="meaning-toast hidden"></div>
+
+          <div id="passagesContainer"></div>
+        </div>
+
+        <!-- NHỊP 3: BẢNG KẺ ĐÔI PARAPHRASE & LẬT THẺ FLASHCARD -->
+        <div id="subtab-step3" class="subtab-panel">
+          <div class="view-mode-switch">
+            <button class="mode-btn active" id="modeTableBtn">📖 Bảng kẻ 2 cột (Để chép sổ)</button>
+            <button class="mode-btn" id="modeFlashcardBtn">🗂 Lật thẻ Flashcard (Ôn nhanh)</button>
+          </div>
+
+          <div id="paraphraseTableWrap"></div>
+
+          <div id="flashcardWrap" class="hidden">
+            <div class="flashcard-stage" id="flashcardBox">
+              <div class="flashcard-side-label" id="fcSideLabel">CỤM GỐC TRONG BÀI (Chạm để lật)</div>
+              <div class="flashcard-main-text" id="fcMainText">prior to</div>
+              <div class="flashcard-sub-text" id="fcSubText">Chạm vào thẻ để xem từ đồng nghĩa đề thi dùng</div>
+            </div>
+            <div class="flashcard-controls">
+              <button class="fc-nav-btn" id="fcPrevBtn">← Trước</button>
+              <span id="fcCounterText">1 / 10</span>
+              <button class="fc-nav-btn" id="fcNextBtn">Tiếp →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: LỊCH HỌC 3–4 THÁNG & DỜI LỊCH ==================== -->
+      <section id="tab-schedule" class="tab-view">
+        <div class="schedule-config-card">
+          <h2 class="section-heading">⚙️ Tùy chỉnh Lộ trình & Sắp xếp Lịch học</h2>
+          <p class="section-sub">Nếu có ngày chị bận không học được, toàn bộ các bài chưa học sẽ <strong>tự động lùi sang ngày đi học kế tiếp</strong> (không bao giờ bị mất bài hay dồn ép!).</p>
+
+          <!-- Chọn gói 3 tháng hoặc 4 tháng -->
+          <div class="form-group">
+            <label class="form-label">1. Chọn tổng độ dài lộ trình:</label>
+            <div class="plan-selector">
+              <button class="plan-opt-btn active" data-plan="90">
+                <strong>3 Tháng (90 bài)</strong>
+                <span>Tăng tốc • 430–450+</span>
+              </button>
+              <button class="plan-opt-btn" data-plan="120">
+                <strong>4 Tháng (120 bài)</strong>
+                <span>Chắc gốc • 450–475+</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Chọn ngày bắt đầu -->
+          <div class="form-group">
+            <label class="form-label" for="startDateInput">2. Ngày bắt đầu (hoặc đặt lại mốc lịch từ ngày):</label>
+            <input type="date" id="startDateInput" class="date-input" />
+          </div>
+
+          <!-- Chọn thứ nghỉ cố định trong tuần -->
+          <div class="form-group">
+            <label class="form-label">3. Chọn ngày nghỉ cố định hàng tuần (App sẽ tự né các thứ này ra):</label>
+            <div class="weekday-picker" id="restDaysPicker">
+              <button class="wd-btn" data-day="1">T2</button>
+              <button class="wd-btn" data-day="2">T3</button>
+              <button class="wd-btn" data-day="3">T4</button>
+              <button class="wd-btn" data-day="4">T5</button>
+              <button class="wd-btn" data-day="5">T6</button>
+              <button class="wd-btn" data-day="6">T7</button>
+              <button class="wd-btn" data-day="0">CN</button>
+            </div>
+            <small class="helper-note">Chạm vào Thứ nào để biến Thứ đó thành ngày nghỉ xả hơi (màu cam). Mặc định học đều cả tuần.</small>
+          </div>
+
+          <!-- Nút dời lịch linh hoạt -->
+          <div class="reschedule-actions-grid">
+            <button class="action-tile-btn" id="shiftOneDayBtn">
+              <span>⏩ Lùi lịch thêm 1 ngày</span>
+              <small>Dành cho hôm bận đột xuất</small>
+            </button>
+            <button class="action-tile-btn" id="realignTodayBtn">
+              <span>🎯 Kéo bài đang học về Hôm nay</span>
+              <small>Sắp xếp lại toàn bộ lịch từ hôm nay</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bộ lọc giai đoạn -->
+        <div class="phase-filter-bar" id="phaseFilterBar"></div>
+
+        <!-- Danh sách toàn bộ 90 / 120 ngày học kèm ngày tháng thực tế -->
+        <div id="scheduleTimelineList" class="timeline-list"></div>
+      </section>
+
+      <!-- ==================== TAB 3: TỰ DÁN ĐOẠN VĂN ETS MỚI ĐỂ CHÉP ==================== -->
+      <section id="tab-studio" class="tab-view">
+        <div class="studio-card">
+          <h2 class="section-heading">✨ Máy Ngắt Cụm Tự Động (Dán đề ETS bất kỳ)</h2>
+          <p class="section-sub">Khi chị mở file PDF đề ETS 2023/2024 trên máy tính hoặc chụp ảnh copy chữ trên iPhone, chị chỉ cần dán đoạn văn vào đây — App sẽ <strong>tự động chèn dấu ngắt cụm <code>/</code></strong> trước các giới từ, liên từ, mệnh đề quan hệ để chị ngồi chép tay cực nhàn!</p>
+
+          <input type="text" id="customTitleInput" class="text-input" placeholder="Tên đoạn văn (VD: ETS 2024 Test 3 - Câu 155-157)" />
+          <textarea id="customPassageInput" class="textarea-input" rows="5" placeholder="Dán đoạn tiếng Anh chị muốn chép tay vào đây..."></textarea>
+
+          <div class="studio-btn-row">
+            <button class="btn-primary-full" id="analyzeCustomBtn">✂️ Tự động ngắt cụm '/' để chép</button>
+            <button class="btn-secondary-save" id="saveCustomBtn">💾 Lưu vào Sổ</button>
+          </div>
+
+          <div id="customPreviewBox" class="custom-preview-box hidden">
+            <div class="preview-header">Bản đã ngắt cụm sẵn sàng để chị chép tay:</div>
+            <div id="customChunkedOutput" class="passage-reading-box"></div>
+          </div>
+        </div>
+
+        <div class="saved-custom-section">
+          <h3 class="sub-heading">📚 Các đoạn văn riêng chị đã lưu</h3>
+          <div id="savedPassagesList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: KHO SỔ TAY & CÀI APP LÊN IPHONE ==================== -->
+      <section id="tab-notebook" class="tab-view">
+        <!-- Hướng dẫn cài 1 chạm cho iPhone 15 Plus -->
+        <div class="iphone-install-card">
+          <div class="install-badge">📱 DÀNH RIÊNG CHO IPHONE 15 PLUS CỦA CHỊ</div>
+          <h3>Cách đưa App này ra Màn hình chính iPhone (10 giây)</h3>
+          <ol class="install-steps">
+            <li>Mở đường link App này bằng trình duyệt <strong>Safari</strong> trên iPhone 15 Plus.</li>
+            <li>Chạm vào biểu tượng <strong>Chia sẻ (Share)</strong> <span class="ios-icon">⬆️</span> ở thanh dưới cùng màn hình.</li>
+            <li>Kéo xuống một chút và chọn <strong>"Thêm vào MH chính" (Add to Home Screen)</strong> <span class="ios-icon">➕</span> rồi bấm <strong>Thêm (Add)</strong>.</li>
+          </ol>
+          <p class="install-note">✨ App sẽ xuất hiện ngoài màn hình iPhone với icon <strong>Reading 450+</strong> tím sang xịn, mở full màn hình không dính thanh địa chỉ web và tự lưu toàn bộ dữ liệu trên máy chị!</p>
+        </div>
+
+        <!-- Kho từ vựng & câu đã đánh dấu -->
+        <div class="vault-card">
+          <div class="vault-header-row">
+            <h3 class="sub-heading">⭐ Kho câu Part 5 & Cụm từ chị đã lưu</h3>
+            <button class="btn-text-small" id="exportBackupBtn">Sao lưu dữ liệu</button>
+          </div>
+          <div id="bookmarkedItemsList"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- THANH ĐIỀU HƯỚNG DƯỚI CÙNG CHUẨN IPHONE (Có Safe Area Home Indicator) -->
+    <nav class="bottom-tabbar">
+      <button class="nav-item active" data-tab="today">
+        <span class="nav-icon">✍️</span>
+        <span class="nav-label">Học hôm nay</span>
+      </button>
+      <button class="nav-item" data-tab="schedule">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Lộ trình 3–4T</span>
+      </button>
+      <button class="nav-item" data-tab="studio">
+        <span class="nav-icon">✂️</span>
+        <span class="nav-label">Tự ngắt cụm</span>
+      </button>
+      <button class="nav-item" data-tab="notebook">
+        <span class="nav-icon">📱</span>
+        <span class="nav-label">Sổ & Cài iPhone</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL SẮP XẾP LỊCH HỌC RIÊNG CHO TỪNG BÀI -->
+  <div id="rescheduleModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <h3 id="modalTitle">Sắp xếp lại ngày học</h3>
+      <p id="modalDesc" class="modal-desc"></p>
+      <div class="form-group">
+        <label class="form-label" for="modalDatePicker">Chọn ngày chị muốn học bài này:</label>
+        <input type="date" id="modalDatePicker" class="date-input" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal-cancel" id="closeModalBtn">Đóng</button>
+        <button class="btn-modal-confirm" id="confirmModalDateBtn">Cập nhật lịch từ ngày này</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

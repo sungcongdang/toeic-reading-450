@@ -1,0 +1,18 @@
+{
+  "name": "TOEIC Reading 450+ Sổ Chép Tay",
+  "short_name": "Reading 450+",
+  "description": "Lộ trình 3-4 tháng luyện TOEIC Reading 450+ bằng phương pháp chép tay ngắt cụm thông minh",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#4F46E5",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
