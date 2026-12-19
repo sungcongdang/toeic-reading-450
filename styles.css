@@ -418,6 +418,83 @@ html, body {
   margin-bottom: 14px;
 }
 
+.bilingual-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: #EEF2FF;
+  border-left: 4px solid var(--primary);
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+.panel-guide-inline {
+  font-size: 13px;
+  color: #1E1B4B;
+  line-height: 1.4;
+}
+
+.highlight-pill {
+  border-color: #C7D2FE !important;
+  background: #FFFFFF !important;
+  color: var(--primary) !important;
+  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.08);
+}
+
+.q-vi-box {
+  margin: -4px 0 12px;
+  padding: 8px 11px;
+  background: #F0FDF4;
+  border-left: 3px solid #10B981;
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: #065F46;
+  line-height: 1.5;
+}
+
+.hide-p5-vi .q-vi-box {
+  display: none;
+}
+
+.bilingual-pair-block {
+  padding: 12px 0;
+  border-bottom: 1px dashed #E2E8F0;
+}
+
+.bilingual-pair-block:first-child {
+  padding-top: 2px;
+}
+
+.bilingual-pair-block:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+.bilingual-en-line {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.9;
+  color: #1E293B;
+}
+
+.bilingual-vi-line {
+  margin-top: 7px;
+  padding: 7px 11px;
+  background: #F0FDF4;
+  border-left: 3px solid #10B981;
+  border-radius: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #065F46;
+}
+
+.hide-bilingual .bilingual-vi-line {
+  display: none;
+}
+
 /* THẺ CÂU HỎI PART 5 */
 .q-card {
   background: var(--card);

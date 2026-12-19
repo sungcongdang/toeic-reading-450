@@ -256,6 +256,10 @@ function renderPart5Section(dayNum, questions) {
          </div>`
       : "";
 
+    const viHTML = item.vi
+      ? `<div class="q-vi-box">🇻🇳 <strong>Dịch câu:</strong> ${item.vi}</div>`
+      : "";
+
     card.innerHTML = `
       <div class="q-header">
         <span class="q-num">Câu ${idx + 1}/${questions.length}</span>
@@ -264,12 +268,15 @@ function renderPart5Section(dayNum, questions) {
         </button>
       </div>
       <p class="q-stem">${item.q}</p>
+      ${viHTML}
       <div class="q-options">${optionsHTML}</div>
       ${explainHTML}
     `;
 
     container.appendChild(card);
   });
+
+  applyPart5ViToggle();
 
   // Sự kiện chọn đáp án
   container.querySelectorAll(".opt-btn").forEach(btn => {
@@ -295,13 +302,16 @@ function renderPart5Section(dayNum, questions) {
       if (existingIdx >= 0) {
         state.bookmarks.splice(existingIdx, 1);
       } else {
-        const cleanAns = item.options[item.ans].replace(/^\([A-D]\)\s*/, "");
+        const cleanAns = item.options[item.ans]
+          .replace(/^\([A-D]\)\s*/, "")
+          .replace(/\s*\(.*?\)\s*$/, "");
         const fullSentence = item.q.replace("______", `<strong>${cleanAns}</strong>`);
         state.bookmarks.unshift({
           id: answerKey,
           dayNum,
           collocation: item.collocation,
-          sentence: fullSentence
+          sentence: fullSentence,
+          vi: item.vi || ""
         });
       }
       saveState();
@@ -311,6 +321,13 @@ function renderPart5Section(dayNum, questions) {
   });
 
   renderWrongPart5Summary(dayNum, questions);
+}
+
+function applyPart5ViToggle() {
+  const showVi = document.getElementById("togglePart5Vi")?.checked ?? true;
+  document
+    .getElementById("part5ListContainer")
+    ?.classList.toggle("hide-p5-vi", !showVi);
 }
 
 function renderWrongPart5Summary(dayNum, questions) {
@@ -327,20 +344,26 @@ function renderWrongPart5Summary(dayNum, questions) {
   badge.textContent = `${toCopy.length} câu`;
   if (toCopy.length === 0) {
     wrongBox.innerHTML =
-      "Chị hãy chạm chọn đáp án ở trên — những câu chị làm sai (hoặc bấm <em>Lưu vào sổ</em>) sẽ tự động điền sẵn từ đúng ở đây để chị chép vào <strong>Đầu sổ</strong>!";
+      "Chị hãy chạm chọn đáp án ở trên — những câu chị làm sai (hoặc bấm <em>Lưu vào sổ</em>) sẽ tự động điền sẵn từ đúng kèm <strong>dịch song ngữ tiếng Việt</strong> ở đây để chị chép vào <strong>Đầu sổ</strong>!";
     return;
   }
 
   wrongBox.innerHTML = toCopy
     .map(item => {
-      const cleanAns = item.options[item.ans].replace(/^\([A-D]\)\s*/, "");
+      const cleanAns = item.options[item.ans]
+        .replace(/^\([A-D]\)\s*/, "")
+        .replace(/\s*\(.*?\)\s*$/, "");
       const completedSentence = item.q.replace(
         "______",
         `<strong style="color:#059669;text-decoration:underline;">${cleanAns}</strong>`
       );
+      const viLine = item.vi
+        ? `<div style="font-size:13px;color:#065F46;background:#F0FDF4;padding:5px 8px;border-radius:6px;margin-top:5px;">🇻🇳 ${item.vi}</div>`
+        : "";
       return `<div class="notebook-item-copy">
         <div>${completedSentence}</div>
-        <div style="font-size:12.5px;color:#C2410C;font-weight:700;margin-top:4px;">→ Ghi chú: ${item.collocation}</div>
+        ${viLine}
+        <div style="font-size:12.5px;color:#C2410C;font-weight:700;margin-top:5px;">→ Cụm cần nhớ: ${item.collocation}</div>
       </div>`;
     })
     .join("");
@@ -371,19 +394,29 @@ function renderPassagesSection(lesson) {
   lesson.passages.forEach(p => {
     const card = document.createElement("div");
     card.className = "passage-card";
-    const paragraphsHTML = p.segments
-      .map(seg => `<p>${formatSegmentHTML(seg)}</p>`)
-      .join("");
+
+    let bodyHTML = "";
+    if (p.bilingualPairs && p.bilingualPairs.length) {
+      bodyHTML = p.bilingualPairs
+        .map(
+          pair => `
+          <div class="bilingual-pair-block">
+            <div class="bilingual-en-line">${formatSegmentHTML(pair.en)}</div>
+            <div class="bilingual-vi-line">🇻🇳 ${pair.vi}</div>
+          </div>`
+        )
+        .join("");
+    } else if (p.segments) {
+      bodyHTML = p.segments
+        .map(seg => `<p>${formatSegmentHTML(seg)}</p>`)
+        .join("");
+    }
 
     card.innerHTML = `
       <span class="passage-badge">${p.badge}</span>
       <h3 class="passage-title">${p.title}</h3>
       <div class="passage-tip">✍️ ${p.tip}</div>
-      <div class="passage-reading-box">${paragraphsHTML}</div>
-      <details class="translation-details">
-        <summary>Xem bản dịch tiếng Việt mượt để kiểm tra lại sau khi chép</summary>
-        <p style="margin:8px 0 0;color:#334155;line-height:1.6;">${p.translation}</p>
-      </details>
+      <div class="passage-reading-box">${bodyHTML}</div>
     `;
     container.appendChild(card);
   });
@@ -401,11 +434,13 @@ function renderPassagesSection(lesson) {
 }
 
 function applyHandwritingToggles() {
+  const showBilingual = document.getElementById("toggleBilingual")?.checked ?? true;
   const showSlash = document.getElementById("toggleSlash").checked;
   const showSV = document.getElementById("toggleSV").checked;
   const showHL = document.getElementById("toggleHighlight").checked;
 
   document.querySelectorAll(".passage-reading-box").forEach(box => {
+    box.classList.toggle("hide-bilingual", !showBilingual);
     box.classList.toggle("hide-slashes", !showSlash);
     box.classList.toggle("hide-sv", !showSV);
     box.classList.toggle("hide-hl", !showHL);
@@ -586,39 +621,45 @@ function openRescheduleModal(lessonDay) {
 // ============================================================================
 // TAB 3: MÁY TỰ ĐỘNG NGẮT CỤM '/' KHI CHỊ DÁN BÀI ĐỌC ETS BẤT KỲ
 // ============================================================================
-function autoChunkEnglishPassage(rawText) {
+function autoChunkEnglishPassage(rawText, rawViText = "") {
   if (!rawText.trim()) return "";
-  // Ngắt đoạn theo xuống dòng
   const paragraphs = rawText
     .trim()
     .split(/\n+/)
     .map(p => p.trim())
     .filter(Boolean);
 
-  // Quy tắc ngắt cụm chuẩn đọc hiểu TOEIC:
-  // Chèn " / " sau dấu câu (, ; .) và trước các giới từ, liên từ, đại từ quan hệ phổ biến
+  const viParagraphs = rawViText
+    .trim()
+    .split(/\n+/)
+    .map(p => p.trim())
+    .filter(Boolean);
+
   const breakWords =
     /\b(who|whom|whose|which|that|where|when|while|although|though|even though|because|since|unless|provided that|as long as|so that|in order to|prior to|according to|in accordance with|in compliance with|due to|because of|despite|in spite of|notwithstanding|during|until|before|after|following|upon|within|throughout|between|among|regarding|concerning|including|excluding)\b/gi;
 
   return paragraphs
-    .map(para => {
+    .map((para, idx) => {
       let processed = para
-        // Ngắt sau dấu phẩy hoặc chấm phẩy
         .replace(/([,;:])\s+/g, "$1 / ")
-        // Ngắt sau dấu chấm kết câu
         .replace(/([.!?])\s+(?=[A-Z0-9"'])/g, "$1 / ")
-        // Ngắt trước cụm giới từ / liên từ / mệnh đề quan hệ (tránh ngắt ngay đầu câu hoặc ngay sau dấu /)
         .replace(breakWords, (match, _p1, offset, str) => {
           const prevSlice = str.slice(Math.max(0, offset - 4), offset);
           if (offset === 0 || prevSlice.includes("/")) return match;
           return `/ ${match}`;
         })
-        // Ngắt trước cụm động từ nguyên mẫu chỉ mục đích dài (to + V)
         .replace(/\s+(to\s+[a-z]{4,}\b)/g, " / $1")
-        // Làm sạch nếu bị trùng dấu /
         .replace(/\/\s*\//g, "/");
 
-      return `<p>${processed.replace(/\s*\/\s*/g, ' <span class="slash-mark">/</span> ')}</p>`;
+      const enHTML = processed.replace(/\s*\/\s*/g, ' <span class="slash-mark">/</span> ');
+      const viMatch = viParagraphs[idx]
+        ? `<div class="bilingual-vi-line">🇻🇳 ${viParagraphs[idx]}</div>`
+        : "";
+
+      return `<div class="bilingual-pair-block">
+        <div class="bilingual-en-line">${enHTML}</div>
+        ${viMatch}
+      </div>`;
     })
     .join("");
 }
@@ -674,6 +715,7 @@ function renderNotebookVault() {
           <button data-del-bm="${idx}" style="border:none;background:none;color:#DC2626;cursor:pointer;font-weight:700;">Bỏ lưu</button>
         </div>
         <div>${b.sentence}</div>
+        ${b.vi ? `<div style="font-size:13px;color:#065F46;margin-top:4px;">🇻🇳 ${b.vi}</div>` : ""}
         <div style="font-size:12.5px;color:#C2410C;font-weight:700;margin-top:4px;">📌 ${b.collocation}</div>
       </div>`
     )
@@ -845,8 +887,9 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimerMinutes(timerTotalSec / 60);
   });
 
-  // Công tắc bật/tắt vạch ngắt cụm, S-V, Cụm ăn điểm
-  ["toggleSlash", "toggleSV", "toggleHighlight"].forEach(id => {
+  // Công tắc bật/tắt Song ngữ Part 5 & vạch ngắt cụm, S-V, Cụm ăn điểm, Song ngữ bài đọc
+  document.getElementById("togglePart5Vi").addEventListener("change", applyPart5ViToggle);
+  ["toggleBilingual", "toggleSlash", "toggleSV", "toggleHighlight"].forEach(id => {
     document.getElementById(id).addEventListener("change", applyHandwritingToggles);
   });
 
@@ -949,10 +992,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Tab 3: Máy tự ngắt cụm '/'
+  // Tab 3: Máy tự ngắt cụm '/' + Song ngữ
   document.getElementById("analyzeCustomBtn").addEventListener("click", () => {
     const raw = document.getElementById("customPassageInput").value;
-    const html = autoChunkEnglishPassage(raw);
+    const rawVi = document.getElementById("customViInput").value;
+    const html = autoChunkEnglishPassage(raw, rawVi);
     const preview = document.getElementById("customPreviewBox");
     if (!html) return;
     preview.classList.remove("hidden");
@@ -961,10 +1005,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("saveCustomBtn").addEventListener("click", () => {
     const raw = document.getElementById("customPassageInput").value;
+    const rawVi = document.getElementById("customViInput").value;
     const title =
       document.getElementById("customTitleInput").value.trim() ||
       `Đoạn luyện chép ngày ${formatVNDate(getTodayISO())}`;
-    const html = autoChunkEnglishPassage(raw);
+    const html = autoChunkEnglishPassage(raw, rawVi);
     if (!html) return;
 
     state.customPassages.unshift({
@@ -974,6 +1019,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     document.getElementById("customTitleInput").value = "";
     document.getElementById("customPassageInput").value = "";
+    document.getElementById("customViInput").value = "";
     document.getElementById("customPreviewBox").classList.add("hidden");
     saveState();
     renderSavedCustomPassages();

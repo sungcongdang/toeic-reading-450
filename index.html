@@ -105,18 +105,24 @@
 
         <!-- NHỊP 1: PART 5 QUIZ + TỰ GOM CÂU CẦN CHÉP -->
         <div id="subtab-step1" class="subtab-panel active">
-          <div class="panel-guide-box">
-            <strong>Cách làm Nhịp 1:</strong> Chạm chọn nhanh đáp án trong 5 phút. App chấm ngay và <strong>tự động đóng khung những câu chị làm sai</strong> ở cuối để chị chép vào <em>Phần 1 (Đầu sổ)</em>.
+          <div class="bilingual-bar">
+            <div class="panel-guide-inline">
+              <strong>Nhịp 1:</strong> Chọn đáp án chấm ngay & xem câu song ngữ Anh – Việt.
+            </div>
+            <label class="toggle-pill highlight-pill">
+              <input type="checkbox" id="togglePart5Vi" checked />
+              <span>🇻🇳 Song ngữ Việt</span>
+            </label>
           </div>
           <div id="part5ListContainer"></div>
 
           <div class="notebook-summary-card" id="wrongPart5Box">
             <div class="notebook-card-header">
-              <span>✍️ Danh sách câu cần chép vào Đầu sổ</span>
+              <span>✍️ Danh sách câu Song ngữ chép vào Đầu sổ</span>
               <span class="badge-count" id="wrongCountBadge">0 câu</span>
             </div>
             <div id="wrongPart5Content" class="notebook-card-body">
-              Chị hãy chọn đáp án ở trên, câu nào sai hoặc chị bấm "Lưu vào sổ" sẽ hiện gọn ở đây để chị nhìn chép!
+              Chị hãy chọn đáp án ở trên, câu nào sai hoặc chị bấm "Lưu vào sổ" sẽ hiện gọn kèm nghĩa tiếng Việt ở đây để chị nhìn chép!
             </div>
           </div>
         </div>
@@ -124,20 +130,24 @@
         <!-- NHỊP 2: CHẾ ĐỘ SỔ CHÉP TAY THÔNG MINH -->
         <div id="subtab-step2" class="subtab-panel">
           <div class="handwriting-toolbar">
+            <label class="toggle-pill highlight-pill">
+              <input type="checkbox" id="toggleBilingual" checked />
+              <span>🇻🇳 <b>Song ngữ từng câu</b></span>
+            </label>
             <label class="toggle-pill">
               <input type="checkbox" id="toggleSlash" checked />
-              <span>Vạch ngắt cụm <b>/</b></span>
+              <span>Ngắt cụm <b>/</b></span>
             </label>
             <label class="toggle-pill">
               <input type="checkbox" id="toggleSV" checked />
-              <span>Gạch chân <b>S–V</b></span>
+              <span>Gạch <b>S–V</b></span>
             </label>
             <label class="toggle-pill">
               <input type="checkbox" id="toggleHighlight" checked />
-              <span>Cụm ăn điểm</span>
+              <span>Cụm tủ</span>
             </label>
           </div>
-          <p class="tap-hint">💡 Chạm vào bất kỳ <strong>cụm chữ màu cam/đỏ</strong> nào trong bài để bật nghĩa tiếng Việt ngay tại chỗ!</p>
+          <p class="tap-hint">💡 Mỗi câu tiếng Anh đều có dòng <strong>nghĩa tiếng Việt ngay bên dưới</strong>. Chạm vào <strong>cụm chữ màu cam</strong> để tra nhanh cụm đó!</p>
 
           <div id="tooltipPopup" class="meaning-toast hidden"></div>
 
@@ -236,8 +246,9 @@
           <h2 class="section-heading">✨ Máy Ngắt Cụm Tự Động (Dán đề ETS bất kỳ)</h2>
           <p class="section-sub">Khi chị mở file PDF đề ETS 2023/2024 trên máy tính hoặc chụp ảnh copy chữ trên iPhone, chị chỉ cần dán đoạn văn vào đây — App sẽ <strong>tự động chèn dấu ngắt cụm <code>/</code></strong> trước các giới từ, liên từ, mệnh đề quan hệ để chị ngồi chép tay cực nhàn!</p>
 
-          <input type="text" id="customTitleInput" class="text-input" placeholder="Tên đoạn văn (VD: ETS 2024 Test 3 - Câu 155-157)" />
-          <textarea id="customPassageInput" class="textarea-input" rows="5" placeholder="Dán đoạn tiếng Anh chị muốn chép tay vào đây..."></textarea>
+          <input type="text" id="customTitleInput" class="text-input" placeholder="Tên đoạn văn (VD: ETS 2024 Test 3 - Câu 155-157)" style="margin-bottom:8px;" />
+          <textarea id="customPassageInput" class="textarea-input" rows="5" placeholder="1. Dán đoạn tiếng Anh chị muốn chép tay vào đây..."></textarea>
+          <textarea id="customViInput" class="textarea-input" rows="4" placeholder="2. (Tùy chọn) Dán bản dịch tiếng Việt tương ứng vào đây để ghép Song ngữ từng đoạn..." style="margin-top:8px;"></textarea>
 
           <div class="studio-btn-row">
             <button class="btn-primary-full" id="analyzeCustomBtn">✂️ Tự động ngắt cụm '/' để chép</button>
