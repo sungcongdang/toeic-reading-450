@@ -48,6 +48,8 @@ function loadState() {
     part5Answers: {},           // { "1_d1q1": chosenIndex }
     bookmarks: [],              // Danh sách câu/cụm từ đã lưu riêng
     customPassages: [],         // Các đoạn văn ETS chị tự dán vào
+    typedTexts: {},             // Lưu toàn bộ chữ chị đang gõ dở hoặc đã gõ xong { key: "text" }
+    stealthMode: false,         // Chế độ Công sở tối giản chống bị soi
     activeLessonDay: 1,         // Bài đang mở ở Tab Hôm nay
     selectedPhaseFilter: "all"
   };
@@ -150,14 +152,223 @@ function renderHeader() {
   const estimatedScore = Math.min(475, Math.round(245 + (doneCount / total) * 220));
   const finishISO = scheduleMap[total];
 
-  document.getElementById("headerPlanBadge").textContent =
-    total === 90 ? "LỘ TRÌNH 3 THÁNG (90 BÀI)" : "LỘ TRÌNH 4 THÁNG (120 BÀI)";
+  document.body.classList.toggle("stealth-mode", Boolean(state.stealthMode));
+  const stealthBtn = document.getElementById("stealthToggleBtn");
+  const titleEl = document.getElementById("appMainTitle");
+  const fireEl = document.getElementById("streakFireIcon");
+
+  if (state.stealthMode) {
+    document.title = "Workspace Notes • Drafts";
+    if (titleEl) titleEl.textContent = "Workspace Notes • Drafts";
+    if (stealthBtn) stealthBtn.textContent = "✨ Mở màu gốc";
+    if (fireEl) fireEl.textContent = "📄";
+    document.getElementById("headerPlanBadge").textContent =
+      `PROJECT DOCS • ${doneCount}/${total}`;
+    document.getElementById("estimatedScoreText").textContent =
+      `Progress: ${pct}%`;
+    document.getElementById("finishDateText").textContent =
+      `Target: ${formatVNDate(finishISO)}`;
+  } else {
+    document.title = "Reading 450+ • Luyện Gõ TOEIC";
+    if (titleEl) titleEl.textContent = "TOEIC Reading 450+";
+    if (stealthBtn) stealthBtn.textContent = "🕶 Công sở";
+    if (fireEl) fireEl.textContent = "🔥";
+    document.getElementById("headerPlanBadge").textContent =
+      total === 90 ? "LỘ TRÌNH 3 THÁNG (90 BÀI)" : "LỘ TRÌNH 4 THÁNG (120 BÀI)";
+    document.getElementById("estimatedScoreText").textContent =
+      `Ước tính Reading: ~${estimatedScore}/495`;
+    document.getElementById("finishDateText").textContent =
+      `Về đích: ${formatVNDate(finishISO)}`;
+  }
   document.getElementById("completedCountText").textContent = `${doneCount}/${total}`;
   document.getElementById("overallProgressFill").style.width = `${pct}%`;
-  document.getElementById("estimatedScoreText").textContent =
-    `Ước tính Reading: ~${estimatedScore}/495`;
-  document.getElementById("finishDateText").textContent =
-    `Về đích: ${formatVNDate(finishISO)}`;
+}
+
+// ============================================================================
+// BỘ MÁY LUYỆN GÕ TRỰC TIẾP THÔNG MINH (KHÔNG CẦN CHÉP GIẤY - MƯỢT TRÊN IPHONE)
+// ============================================================================
+function extractCleanTargetText(rawMarkup) {
+  return rawMarkup
+    .replace(/<[^>]+>/g, "")
+    .replace(/\s+\/\s+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function normalizeWordForMatch(word) {
+  return (word || "")
+    .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/^[.,!?;:"'()[\]—–-]+|[.,!?;:"'()[\]—–-]+$/g, "");
+}
+
+function evaluateTypedProgress(targetSentence, typedRaw) {
+  const targetWords = targetSentence.split(/\s+/).filter(Boolean);
+  const trimmed = (typedRaw || "").trim();
+  if (!trimmed) {
+    return {
+      pct: 0,
+      matchedCount: 0,
+      totalWords: targetWords.length,
+      isMastered: false,
+      feedbackHTML: ""
+    };
+  }
+
+  const typedWords = trimmed.split(/\s+/).filter(Boolean);
+  const endsWithSpace = /\s$/.test(typedRaw);
+  let matchedCount = 0;
+
+  const htmlParts = targetWords.map((tWord, idx) => {
+    if (idx >= typedWords.length) {
+      return `<span class="tw-pending">${tWord}</span>`;
+    }
+    const uWord = typedWords[idx];
+    const normT = normalizeWordForMatch(tWord);
+    const normU = normalizeWordForMatch(uWord);
+
+    if (normU === normT || uWord === tWord) {
+      matchedCount++;
+      return `<span class="tw-ok">${tWord}</span>`;
+    }
+
+    // Đang gõ dở từ cuối cùng và gõ đúng các chữ cái đầu
+    if (idx === typedWords.length - 1 && !endsWithSpace && normT.startsWith(normU) && normU.length > 0) {
+      return `<span class="tw-ok">${uWord}</span><span class="tw-pending">${tWord.slice(uWord.length)}</span>`;
+    }
+
+    return `<span class="tw-err">${uWord}</span> <span class="tw-pending">(${tWord})</span>`;
+  });
+
+  const pct = targetWords.length
+    ? Math.min(100, Math.round((matchedCount / targetWords.length) * 100))
+    : 0;
+  const isMastered = targetWords.length > 0 && matchedCount >= targetWords.length;
+
+  return {
+    pct,
+    matchedCount,
+    totalWords: targetWords.length,
+    isMastered,
+    feedbackHTML: htmlParts.join(" ")
+  };
+}
+
+function mountTypingWidget(containerEl, typingKey, targetCleanText, options = {}) {
+  if (!state.typedTexts) state.typedTexts = {};
+  const savedVal = state.typedTexts[typingKey] || "";
+  const placeholder = options.placeholder || "⌨️ Chạm vào đây để gõ lại câu trên...";
+  const rows = options.rows || (targetCleanText.length > 95 ? 3 : 2);
+
+  const wrap = document.createElement("div");
+  wrap.className = "typing-practice-wrap";
+
+  const textarea = document.createElement("textarea");
+  textarea.className = "typing-input-area";
+  textarea.rows = rows;
+  textarea.placeholder = placeholder;
+  textarea.value = savedVal;
+  textarea.setAttribute("autocapitalize", "sentences");
+  textarea.setAttribute("spellcheck", "false");
+
+  const feedbackLine = document.createElement("div");
+  feedbackLine.className = "typing-feedback-line hidden";
+
+  const metaBar = document.createElement("div");
+  metaBar.className = "typing-meta-bar";
+
+  const statusBadge = document.createElement("span");
+  statusBadge.className = "typing-status-badge";
+
+  const actionsDiv = document.createElement("div");
+  actionsDiv.className = "typing-mini-actions";
+
+  const hintBtn = document.createElement("button");
+  hintBtn.type = "button";
+  hintBtn.className = "btn-typing-mini";
+  hintBtn.textContent = "💡 +1 từ";
+
+  const clearBtn = document.createElement("button");
+  clearBtn.type = "button";
+  clearBtn.className = "btn-typing-mini";
+  clearBtn.textContent = "↺ Xóa";
+
+  actionsDiv.appendChild(hintBtn);
+  actionsDiv.appendChild(clearBtn);
+  metaBar.appendChild(statusBadge);
+  metaBar.appendChild(actionsDiv);
+
+  wrap.appendChild(textarea);
+  wrap.appendChild(feedbackLine);
+  wrap.appendChild(metaBar);
+  containerEl.appendChild(wrap);
+
+  function refreshEval(notifyParent = false) {
+    const val = textarea.value;
+    const res = evaluateTypedProgress(targetCleanText, val);
+    wrap.classList.toggle("is-mastered", res.isMastered);
+
+    if (!val.trim()) {
+      feedbackLine.classList.add("hidden");
+      statusBadge.className = "typing-status-badge";
+      statusBadge.textContent = `0/${res.totalWords} từ`;
+    } else {
+      feedbackLine.classList.remove("hidden");
+      feedbackLine.innerHTML = res.feedbackHTML;
+      if (res.isMastered) {
+        statusBadge.className = "typing-status-badge done";
+        statusBadge.textContent = `✓ Đã gõ chuẩn 100% (${res.totalWords} từ)`;
+      } else {
+        statusBadge.className = "typing-status-badge";
+        statusBadge.textContent = `Đúng ${res.matchedCount}/${res.totalWords} từ (${res.pct}%)`;
+      }
+    }
+
+    if (notifyParent && typeof options.onProgressChange === "function") {
+      options.onProgressChange(res.isMastered);
+    }
+  }
+
+  textarea.addEventListener("input", () => {
+    state.typedTexts[typingKey] = textarea.value;
+    saveState();
+    refreshEval(true);
+  });
+
+  // Gợi ý điền tiếp +1 từ chuẩn tiếp theo để không bị bí
+  hintBtn.addEventListener("click", () => {
+    const targetWords = targetCleanText.split(/\s+/).filter(Boolean);
+    const currentTrimmed = textarea.value.trim();
+    const typedWords = currentTrimmed ? currentTrimmed.split(/\s+/).filter(Boolean) : [];
+
+    // Tìm vị trí từ đầu tiên chưa khớp hoặc từ kế tiếp
+    let nextIdx = typedWords.length;
+    for (let i = 0; i < typedWords.length && i < targetWords.length; i++) {
+      if (normalizeWordForMatch(typedWords[i]) !== normalizeWordForMatch(targetWords[i])) {
+        nextIdx = i;
+        break;
+      }
+    }
+
+    if (nextIdx < targetWords.length) {
+      const rebuilt = targetWords.slice(0, nextIdx + 1).join(" ") + " ";
+      textarea.value = rebuilt;
+      state.typedTexts[typingKey] = rebuilt;
+      saveState();
+      refreshEval(true);
+      textarea.focus();
+    }
+  });
+
+  clearBtn.addEventListener("click", () => {
+    textarea.value = "";
+    delete state.typedTexts[typingKey];
+    saveState();
+    refreshEval(true);
+  });
+
+  refreshEval(false);
 }
 
 // ============================================================================
@@ -344,29 +555,38 @@ function renderWrongPart5Summary(dayNum, questions) {
   badge.textContent = `${toCopy.length} câu`;
   if (toCopy.length === 0) {
     wrongBox.innerHTML =
-      "Chị hãy chạm chọn đáp án ở trên — những câu chị làm sai (hoặc bấm <em>Lưu vào sổ</em>) sẽ tự động điền sẵn từ đúng kèm <strong>dịch song ngữ tiếng Việt</strong> ở đây để chị chép vào <strong>Đầu sổ</strong>!";
+      "Chị chạm chọn đáp án ở trên — câu nào làm sai (hoặc bấm <em>Lưu vào sổ</em>) sẽ tự mở <strong>ô gõ lại trực tiếp</strong> kèm nghĩa tiếng Việt ở đây để chị gõ thuộc ngay, không cần viết giấy!";
     return;
   }
 
-  wrongBox.innerHTML = toCopy
-    .map(item => {
-      const cleanAns = item.options[item.ans]
-        .replace(/^\([A-D]\)\s*/, "")
-        .replace(/\s*\(.*?\)\s*$/, "");
-      const completedSentence = item.q.replace(
-        "______",
-        `<strong style="color:#059669;text-decoration:underline;">${cleanAns}</strong>`
-      );
-      const viLine = item.vi
-        ? `<div style="font-size:13px;color:#065F46;background:#F0FDF4;padding:5px 8px;border-radius:6px;margin-top:5px;">🇻🇳 ${item.vi}</div>`
-        : "";
-      return `<div class="notebook-item-copy">
-        <div>${completedSentence}</div>
-        ${viLine}
-        <div style="font-size:12.5px;color:#C2410C;font-weight:700;margin-top:5px;">→ Cụm cần nhớ: ${item.collocation}</div>
-      </div>`;
-    })
-    .join("");
+  wrongBox.innerHTML = "";
+  toCopy.forEach(item => {
+    const cleanAns = item.options[item.ans]
+      .replace(/^\([A-D]\)\s*/, "")
+      .replace(/\s*\(.*?\)\s*$/, "");
+    const completedSentenceHTML = item.q.replace(
+      "______",
+      `<strong style="color:#059669;text-decoration:underline;">${cleanAns}</strong>`
+    );
+    const cleanSentencePlain = item.q.replace("______", cleanAns).replace(/\s+/g, " ").trim();
+
+    const itemDiv = document.createElement("div");
+    itemDiv.className = "notebook-item-copy";
+    itemDiv.innerHTML = `
+      <div>${completedSentenceHTML}</div>
+      ${
+        item.vi
+          ? `<div style="font-size:13px;color:#065F46;background:#F0FDF4;padding:5px 8px;border-radius:6px;margin-top:5px;">🇻🇳 ${item.vi}</div>`
+          : ""
+      }
+      <div style="font-size:12.5px;color:#C2410C;font-weight:700;margin-top:5px;">→ Cụm cần nhớ: ${item.collocation}</div>
+    `;
+
+    mountTypingWidget(itemDiv, `p5_${dayNum}_${item.id}`, cleanSentencePlain, {
+      placeholder: "⌨️ Gõ lại câu hoàn chỉnh trên để nhớ luôn cụm từ..."
+    });
+    wrongBox.appendChild(itemDiv);
+  });
 }
 
 // Render Nhịp 2: Chế độ Sổ Chép Tay Thông Minh
@@ -387,38 +607,93 @@ function renderPassagesSection(lesson) {
   if (!lesson.isDetailedTemplate) {
     const note = document.createElement("div");
     note.className = "panel-guide-box";
-    note.innerHTML = `<strong>🎯 Nhiệm vụ ETS hôm nay (${lesson.etsRef}):</strong> Chị có thể luyện chép lại bài mẫu ôn tập cốt lõi dưới đây, hoặc mở tab <strong>✂️ Tự ngắt cụm</strong> ở thanh dưới cùng để dán đoạn văn trong file PDF <em>${lesson.etsRef}</em> cho App tự ngắt cụm '/' nhé!`;
+    note.innerHTML = `<strong>🎯 Nhiệm vụ ETS hôm nay (${lesson.etsRef}):</strong> Chị gõ luyện ngay trên các đoạn mẫu dưới đây, hoặc mở tab <strong>✂️ Tự ngắt cụm</strong> để dán đoạn văn trong PDF <em>${lesson.etsRef}</em> vào gõ trực tiếp trên máy nhé!`;
     container.appendChild(note);
   }
 
-  lesson.passages.forEach(p => {
+  lesson.passages.forEach((p, pIdx) => {
     const card = document.createElement("div");
     card.className = "passage-card";
 
-    let bodyHTML = "";
-    if (p.bilingualPairs && p.bilingualPairs.length) {
-      bodyHTML = p.bilingualPairs
-        .map(
-          pair => `
-          <div class="bilingual-pair-block">
-            <div class="bilingual-en-line">${formatSegmentHTML(pair.en)}</div>
-            <div class="bilingual-vi-line">🇻🇳 ${pair.vi}</div>
-          </div>`
-        )
-        .join("");
-    } else if (p.segments) {
-      bodyHTML = p.segments
-        .map(seg => `<p>${formatSegmentHTML(seg)}</p>`)
-        .join("");
+    const pairs =
+      p.bilingualPairs && p.bilingualPairs.length
+        ? p.bilingualPairs
+        : (p.segments || []).map(s => ({ en: s, vi: "" }));
+
+    const topBar = document.createElement("div");
+    topBar.className = "passage-top-bar";
+    topBar.innerHTML = `
+      <span class="passage-badge">${p.badge}</span>
+      <span class="typing-progress-pill" id="prog_pill_${lesson.dayNumber}_${pIdx}">⌨️ Đã gõ: 0/${pairs.length} câu</span>
+    `;
+
+    const titleEl = document.createElement("h3");
+    titleEl.className = "passage-title";
+    titleEl.textContent = p.title;
+
+    const tipEl = document.createElement("div");
+    tipEl.className = "passage-tip";
+    tipEl.textContent = `⌨️ ${p.tip}`;
+
+    const readingBox = document.createElement("div");
+    readingBox.className = "passage-reading-box";
+
+    function updatePassageMasteryBadge() {
+      let doneSentences = 0;
+      pairs.forEach((pair, sIdx) => {
+        const key = `psg_${lesson.dayNumber}_${pIdx}_${sIdx}`;
+        const cleanEn = extractCleanTargetText(pair.en);
+        const res = evaluateTypedProgress(cleanEn, (state.typedTexts || {})[key] || "");
+        if (res.isMastered) doneSentences++;
+      });
+      const pill = topBar.querySelector(".typing-progress-pill");
+      if (pill) {
+        pill.textContent =
+          doneSentences === pairs.length
+            ? `✓ Hoàn tất gõ ${doneSentences}/${pairs.length} câu`
+            : `⌨️ Đã gõ: ${doneSentences}/${pairs.length} câu`;
+        pill.classList.toggle("all-done", doneSentences === pairs.length);
+      }
     }
 
-    card.innerHTML = `
-      <span class="passage-badge">${p.badge}</span>
-      <h3 class="passage-title">${p.title}</h3>
-      <div class="passage-tip">✍️ ${p.tip}</div>
-      <div class="passage-reading-box">${bodyHTML}</div>
-    `;
+    pairs.forEach((pair, sIdx) => {
+      const block = document.createElement("div");
+      block.className = "bilingual-pair-block";
+
+      const enDiv = document.createElement("div");
+      enDiv.className = "bilingual-en-line";
+      enDiv.innerHTML = formatSegmentHTML(pair.en);
+      // Nếu đang bật Ẩn mẫu Anh, chạm vào câu mờ sẽ cho nhìn hé tạm thời
+      enDiv.addEventListener("click", e => {
+        if (e.target.classList.contains("hl-mark")) return;
+        enDiv.classList.toggle("peek-open");
+      });
+      block.appendChild(enDiv);
+
+      if (pair.vi) {
+        const viDiv = document.createElement("div");
+        viDiv.className = "bilingual-vi-line";
+        viDiv.textContent = `🇻🇳 ${pair.vi}`;
+        block.appendChild(viDiv);
+      }
+
+      const cleanEn = extractCleanTargetText(pair.en);
+      const typingKey = `psg_${lesson.dayNumber}_${pIdx}_${sIdx}`;
+      mountTypingWidget(block, typingKey, cleanEn, {
+        placeholder: `⌨️ Gõ lại câu ${sIdx + 1} tại đây (tự lưu khi đang gõ)...`,
+        onProgressChange: updatePassageMasteryBadge
+      });
+
+      readingBox.appendChild(block);
+    });
+
+    card.appendChild(topBar);
+    card.appendChild(titleEl);
+    card.appendChild(tipEl);
+    card.appendChild(readingBox);
     container.appendChild(card);
+
+    updatePassageMasteryBadge();
   });
 
   applyHandwritingToggles();
@@ -434,20 +709,22 @@ function renderPassagesSection(lesson) {
 }
 
 function applyHandwritingToggles() {
+  const showTyping = document.getElementById("toggleTypingBoxes")?.checked ?? true;
   const showBilingual = document.getElementById("toggleBilingual")?.checked ?? true;
-  const showSlash = document.getElementById("toggleSlash").checked;
-  const showSV = document.getElementById("toggleSV").checked;
-  const showHL = document.getElementById("toggleHighlight").checked;
+  const blindMode = document.getElementById("toggleBlindMode")?.checked ?? false;
+  const showSlash = document.getElementById("toggleSlash")?.checked ?? true;
+  const showSV = document.getElementById("toggleSV")?.checked ?? true;
 
   document.querySelectorAll(".passage-reading-box").forEach(box => {
+    box.classList.toggle("hide-typing-boxes", !showTyping);
     box.classList.toggle("hide-bilingual", !showBilingual);
+    box.classList.toggle("blind-en", blindMode);
     box.classList.toggle("hide-slashes", !showSlash);
     box.classList.toggle("hide-sv", !showSV);
-    box.classList.toggle("hide-hl", !showHL);
   });
 }
 
-// Render Nhịp 3: Bảng kẻ đôi Paraphrase & Flashcard
+// Render Nhịp 3: Bảng kẻ đôi Paraphrase, Luyện gõ từ & Flashcard
 function renderParaphraseSection(list) {
   const wrap = document.getElementById("paraphraseTableWrap");
   const rows = list
@@ -474,6 +751,38 @@ function renderParaphraseSection(list) {
       <tbody>${rows}</tbody>
     </table>
   `;
+
+  // Render khung Luyện gõ các cặp cụm từ Paraphrase
+  const typingWrap = document.getElementById("paraphraseTypingWrap");
+  if (typingWrap) {
+    typingWrap.innerHTML = "";
+    list.forEach((row, idx) => {
+      const card = document.createElement("div");
+      card.className = "q-card";
+      // Lấy phương án đồng nghĩa đầu tiên trước dấu '/' để gõ cho gọn nhẹ
+      const primaryTarget = row.target.split("/")[0].trim();
+      const cleanSrc = row.src.replace(/\s*\(.*?\)\s*/g, "").trim();
+      const targetCombo = `${cleanSrc} = ${primaryTarget}`;
+
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px;">
+          <span class="para-src">${idx + 1}. ${row.src}</span>
+          <span style="font-size:12.5px;color:#059669;font-weight:700;">⇄ ${row.target}</span>
+        </div>
+        <div style="font-size:13px;color:#64748B;margin-bottom:6px;">Nghĩa: ${row.vi}</div>
+      `;
+      mountTypingWidget(
+        card,
+        `para_${state.activeLessonDay}_${idx}`,
+        primaryTarget,
+        {
+          rows: 1,
+          placeholder: `⌨️ Gõ lại cụm đồng nghĩa: "${primaryTarget}"`
+        }
+      );
+      typingWrap.appendChild(card);
+    });
+  }
 
   fcIndex = 0;
   fcFlipped = false;
@@ -621,8 +930,8 @@ function openRescheduleModal(lessonDay) {
 // ============================================================================
 // TAB 3: MÁY TỰ ĐỘNG NGẮT CỤM '/' KHI CHỊ DÁN BÀI ĐỌC ETS BẤT KỲ
 // ============================================================================
-function autoChunkEnglishPassage(rawText, rawViText = "") {
-  if (!rawText.trim()) return "";
+function parseCustomPassagePairs(rawText, rawViText = "") {
+  if (!rawText.trim()) return [];
   const paragraphs = rawText
     .trim()
     .split(/\n+/)
@@ -638,29 +947,36 @@ function autoChunkEnglishPassage(rawText, rawViText = "") {
   const breakWords =
     /\b(who|whom|whose|which|that|where|when|while|although|though|even though|because|since|unless|provided that|as long as|so that|in order to|prior to|according to|in accordance with|in compliance with|due to|because of|despite|in spite of|notwithstanding|during|until|before|after|following|upon|within|throughout|between|among|regarding|concerning|including|excluding)\b/gi;
 
-  return paragraphs
-    .map((para, idx) => {
-      let processed = para
-        .replace(/([,;:])\s+/g, "$1 / ")
-        .replace(/([.!?])\s+(?=[A-Z0-9"'])/g, "$1 / ")
-        .replace(breakWords, (match, _p1, offset, str) => {
-          const prevSlice = str.slice(Math.max(0, offset - 4), offset);
-          if (offset === 0 || prevSlice.includes("/")) return match;
-          return `/ ${match}`;
-        })
-        .replace(/\s+(to\s+[a-z]{4,}\b)/g, " / $1")
-        .replace(/\/\s*\//g, "/");
+  return paragraphs.map((para, idx) => {
+    const processed = para
+      .replace(/([,;:])\s+/g, "$1 / ")
+      .replace(/([.!?])\s+(?=[A-Z0-9"'])/g, "$1 / ")
+      .replace(breakWords, (match, _p1, offset, str) => {
+        const prevSlice = str.slice(Math.max(0, offset - 4), offset);
+        if (offset === 0 || prevSlice.includes("/")) return match;
+        return `/ ${match}`;
+      })
+      .replace(/\s+(to\s+[a-z]{4,}\b)/g, " / $1")
+      .replace(/\/\s*\//g, "/");
 
-      const enHTML = processed.replace(/\s*\/\s*/g, ' <span class="slash-mark">/</span> ');
-      const viMatch = viParagraphs[idx]
-        ? `<div class="bilingual-vi-line">🇻🇳 ${viParagraphs[idx]}</div>`
-        : "";
+    return {
+      cleanEn: para.replace(/\s+/g, " ").trim(),
+      chunkedHTML: processed.replace(/\s*\/\s*/g, ' <span class="slash-mark">/</span> '),
+      vi: viParagraphs[idx] || ""
+    };
+  });
+}
 
-      return `<div class="bilingual-pair-block">
-        <div class="bilingual-en-line">${enHTML}</div>
-        ${viMatch}
-      </div>`;
-    })
+function autoChunkEnglishPassage(rawText, rawViText = "") {
+  const pairs = parseCustomPassagePairs(rawText, rawViText);
+  if (!pairs.length) return "";
+  return pairs
+    .map(
+      p => `<div class="bilingual-pair-block">
+        <div class="bilingual-en-line">${p.chunkedHTML}</div>
+        ${p.vi ? `<div class="bilingual-vi-line">🇻🇳 ${p.vi}</div>` : ""}
+      </div>`
+    )
     .join("");
 }
 
@@ -668,23 +984,52 @@ function renderSavedCustomPassages() {
   const container = document.getElementById("savedPassagesList");
   if (!state.customPassages.length) {
     container.innerHTML =
-      `<div style="color:#64748B;font-size:13.5px;background:#fff;padding:14px;border-radius:14px;border:1px solid #E2E8F0;">Chưa có đoạn văn tự dán nào. Chị có thể dán bất kỳ đoạn Email/Bài báo ETS nào lên khung trên để App tự ngắt cụm '/' cho chị chép sổ nhé!</div>`;
+      `<div style="color:#64748B;font-size:13.5px;background:#fff;padding:14px;border-radius:14px;border:1px solid #E2E8F0;">Chưa có đoạn riêng nào. Chị dán bất kỳ đoạn Email/Bài báo ETS nào lên khung trên rồi bấm <strong>Lưu & Mở ô gõ</strong> để gõ luyện trực tiếp trên App nhé!</div>`;
     return;
   }
 
-  container.innerHTML = state.customPassages
-    .map(
-      (item, idx) => `
-      <div class="passage-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="passage-badge">${item.date}</span>
-          <button data-del-custom="${idx}" style="border:none;background:transparent;color:#DC2626;font-size:12.5px;font-weight:700;cursor:pointer;">Xóa</button>
-        </div>
-        <h4 class="passage-title">${item.title}</h4>
-        <div class="passage-reading-box">${item.html}</div>
-      </div>`
-    )
-    .join("");
+  container.innerHTML = "";
+  state.customPassages.forEach((item, idx) => {
+    const card = document.createElement("div");
+    card.className = "passage-card";
+
+    const headerRow = document.createElement("div");
+    headerRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;";
+    headerRow.innerHTML = `
+      <span class="passage-badge">${item.date}</span>
+      <button data-del-custom="${idx}" style="border:none;background:transparent;color:#DC2626;font-size:12.5px;font-weight:700;cursor:pointer;">Xóa</button>
+    `;
+
+    const titleEl = document.createElement("h4");
+    titleEl.className = "passage-title";
+    titleEl.textContent = item.title;
+
+    const readingBox = document.createElement("div");
+    readingBox.className = "passage-reading-box";
+
+    if (item.pairs && item.pairs.length) {
+      const custId = item.id || `cust_${idx}`;
+      item.pairs.forEach((pair, pIdx) => {
+        const block = document.createElement("div");
+        block.className = "bilingual-pair-block";
+        block.innerHTML = `
+          <div class="bilingual-en-line">${pair.chunkedHTML}</div>
+          ${pair.vi ? `<div class="bilingual-vi-line">🇻🇳 ${pair.vi}</div>` : ""}
+        `;
+        mountTypingWidget(block, `custom_${custId}_${pIdx}`, pair.cleanEn, {
+          placeholder: `⌨️ Gõ lại đoạn ${pIdx + 1} tại đây...`
+        });
+        readingBox.appendChild(block);
+      });
+    } else {
+      readingBox.innerHTML = item.html || "";
+    }
+
+    card.appendChild(headerRow);
+    card.appendChild(titleEl);
+    card.appendChild(readingBox);
+    container.appendChild(card);
+  });
 
   container.querySelectorAll("[data-del-custom]").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -706,20 +1051,25 @@ function renderNotebookVault() {
     return;
   }
 
-  list.innerHTML = state.bookmarks
-    .map(
-      (b, idx) => `
-      <div class="notebook-item-copy" style="background:#F8FAFC;">
-        <div style="display:flex;justify-content:space-between;font-size:12px;color:#4F46E5;font-weight:700;margin-bottom:4px;">
-          <span>Bài ngày ${b.dayNum}</span>
-          <button data-del-bm="${idx}" style="border:none;background:none;color:#DC2626;cursor:pointer;font-weight:700;">Bỏ lưu</button>
-        </div>
-        <div>${b.sentence}</div>
-        ${b.vi ? `<div style="font-size:13px;color:#065F46;margin-top:4px;">🇻🇳 ${b.vi}</div>` : ""}
-        <div style="font-size:12.5px;color:#C2410C;font-weight:700;margin-top:4px;">📌 ${b.collocation}</div>
-      </div>`
-    )
-    .join("");
+  list.innerHTML = "";
+  state.bookmarks.forEach((b, idx) => {
+    const itemEl = document.createElement("div");
+    itemEl.className = "notebook-item-copy";
+    itemEl.style.background = "#F8FAFC";
+    itemEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:#4F46E5;font-weight:700;margin-bottom:4px;">
+        <span>Bài ngày ${b.dayNum}</span>
+        <button data-del-bm="${idx}" style="border:none;background:none;color:#DC2626;cursor:pointer;font-weight:700;">Bỏ lưu</button>
+      </div>
+      <div>${b.sentence}</div>
+      ${b.vi ? `<div style="font-size:13px;color:#065F46;margin-top:4px;">🇻🇳 ${b.vi}</div>` : ""}
+      <div style="font-size:12.5px;color:#C2410C;font-weight:700;margin-top:4px;">📌 ${b.collocation}</div>
+    `;
+    mountTypingWidget(itemEl, `vault_${b.id}`, extractCleanTargetText(b.sentence), {
+      placeholder: "⌨️ Gõ ôn lại câu này..."
+    });
+    list.appendChild(itemEl);
+  });
 
   list.querySelectorAll("[data-del-bm]").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -887,26 +1237,34 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimerMinutes(timerTotalSec / 60);
   });
 
-  // Công tắc bật/tắt Song ngữ Part 5 & vạch ngắt cụm, S-V, Cụm ăn điểm, Song ngữ bài đọc
+  // Nút bật/tắt Chế độ Công sở chống bị soi
+  document.getElementById("stealthToggleBtn").addEventListener("click", () => {
+    state.stealthMode = !state.stealthMode;
+    saveState();
+    renderHeader();
+  });
+
+  // Công tắc bật/tắt Song ngữ Part 5 & Ô gõ trực tiếp, Ẩn mẫu Anh, vạch '/', S-V
   document.getElementById("togglePart5Vi").addEventListener("change", applyPart5ViToggle);
-  ["toggleBilingual", "toggleSlash", "toggleSV", "toggleHighlight"].forEach(id => {
-    document.getElementById(id).addEventListener("change", applyHandwritingToggles);
+  ["toggleTypingBoxes", "toggleBilingual", "toggleBlindMode", "toggleSlash", "toggleSV"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("change", applyHandwritingToggles);
   });
 
-  // Chuyển chế độ Bảng 2 cột <-> Flashcard ở Nhịp 3
-  document.getElementById("modeTableBtn").addEventListener("click", () => {
-    document.getElementById("modeTableBtn").classList.add("active");
-    document.getElementById("modeFlashcardBtn").classList.remove("active");
-    document.getElementById("paraphraseTableWrap").classList.remove("hidden");
-    document.getElementById("flashcardWrap").classList.add("hidden");
-  });
+  // Chuyển 3 chế độ ở Nhịp 3: Bảng 2 cột <-> Luyện gõ từ <-> Flashcard
+  function switchStep3Mode(mode) {
+    document.getElementById("modeTableBtn").classList.toggle("active", mode === "table");
+    document.getElementById("modeTypingParaBtn").classList.toggle("active", mode === "typing");
+    document.getElementById("modeFlashcardBtn").classList.toggle("active", mode === "flashcard");
 
-  document.getElementById("modeFlashcardBtn").addEventListener("click", () => {
-    document.getElementById("modeFlashcardBtn").classList.add("active");
-    document.getElementById("modeTableBtn").classList.remove("active");
-    document.getElementById("flashcardWrap").classList.remove("hidden");
-    document.getElementById("paraphraseTableWrap").classList.add("hidden");
-  });
+    document.getElementById("paraphraseTableWrap").classList.toggle("hidden", mode !== "table");
+    document.getElementById("paraphraseTypingWrap").classList.toggle("hidden", mode !== "typing");
+    document.getElementById("flashcardWrap").classList.toggle("hidden", mode !== "flashcard");
+  }
+
+  document.getElementById("modeTableBtn").addEventListener("click", () => switchStep3Mode("table"));
+  document.getElementById("modeTypingParaBtn").addEventListener("click", () => switchStep3Mode("typing"));
+  document.getElementById("modeFlashcardBtn").addEventListener("click", () => switchStep3Mode("flashcard"));
 
   document.getElementById("flashcardBox").addEventListener("click", () => {
     const lesson = getLessonForCurriculumDay(state.activeLessonDay, state.planDays);
@@ -1008,14 +1366,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const rawVi = document.getElementById("customViInput").value;
     const title =
       document.getElementById("customTitleInput").value.trim() ||
-      `Đoạn luyện chép ngày ${formatVNDate(getTodayISO())}`;
-    const html = autoChunkEnglishPassage(raw, rawVi);
-    if (!html) return;
+      `Draft Note • ${formatVNDate(getTodayISO())}`;
+    const pairs = parseCustomPassagePairs(raw, rawVi);
+    if (!pairs.length) return;
 
     state.customPassages.unshift({
+      id: Date.now().toString(36),
       title,
       date: formatVNDate(getTodayISO()),
-      html
+      pairs,
+      html: autoChunkEnglishPassage(raw, rawVi)
     });
     document.getElementById("customTitleInput").value = "";
     document.getElementById("customPassageInput").value = "";

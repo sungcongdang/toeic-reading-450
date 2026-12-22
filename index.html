@@ -22,11 +22,16 @@
       <div class="header-main">
         <div>
           <span class="app-eyebrow" id="headerPlanBadge">LỘ TRÌNH 3 THÁNG (90 NGÀY)</span>
-          <h1 class="app-title">TOEIC Reading 450+</h1>
+          <h1 class="app-title" id="appMainTitle">TOEIC Reading 450+</h1>
         </div>
-        <div class="streak-pill" id="streakDisplay" title="Số bài đã hoàn thành">
-          <span class="streak-fire">🔥</span>
-          <span id="completedCountText">0/90</span>
+        <div class="header-right-pills">
+          <button class="stealth-btn" id="stealthToggleBtn" title="Bật giao diện tối giản như ghi chú công việc để không bị soi">
+            🕶 Công sở
+          </button>
+          <div class="streak-pill" id="streakDisplay" title="Số bài đã hoàn thành">
+            <span class="streak-fire" id="streakFireIcon">🔥</span>
+            <span id="completedCountText">0/90</span>
+          </div>
         </div>
       </div>
 
@@ -84,7 +89,7 @@
         <div class="timer-card">
           <div class="timer-presets">
             <button class="preset-btn active" data-minutes="15" data-step="1">Nhịp 1 • 15p<span>Part 5</span></button>
-            <button class="preset-btn" data-minutes="30" data-step="2">Nhịp 2 • 30p<span>Chép tay</span></button>
+            <button class="preset-btn" data-minutes="30" data-step="2">Nhịp 2 • 30p<span>Gõ bài đọc</span></button>
             <button class="preset-btn" data-minutes="15" data-step="3">Nhịp 3 • 15p<span>Từ đồng nghĩa</span></button>
           </div>
           <div class="timer-controls-row">
@@ -99,69 +104,75 @@
         <!-- BỘ CHUYỂN 3 NHỊP HỌC TRONG NGÀY -->
         <div class="substep-tabs">
           <button class="substep-tab active" data-subtab="step1">1. Part 5 (15p)</button>
-          <button class="substep-tab" data-subtab="step2">2. Sổ Chép Tay (30p)</button>
+          <button class="substep-tab" data-subtab="step2">2. Gõ Bài Đọc (30p)</button>
           <button class="substep-tab" data-subtab="step3">3. Paraphrase (15p)</button>
         </div>
 
-        <!-- NHỊP 1: PART 5 QUIZ + TỰ GOM CÂU CẦN CHÉP -->
+        <!-- NHỊP 1: PART 5 QUIZ + GÕ LẠI CÂU SAI NGAY TRÊN APP -->
         <div id="subtab-step1" class="subtab-panel active">
           <div class="bilingual-bar">
             <div class="panel-guide-inline">
-              <strong>Nhịp 1:</strong> Chọn đáp án chấm ngay & xem câu song ngữ Anh – Việt.
+              <strong>Nhịp 1:</strong> Chọn đáp án chấm ngay & gõ lại câu sai ngay bên dưới (không cần giấy bút).
             </div>
             <label class="toggle-pill highlight-pill">
               <input type="checkbox" id="togglePart5Vi" checked />
-              <span>🇻🇳 Song ngữ Việt</span>
+              <span>Song ngữ Việt</span>
             </label>
           </div>
           <div id="part5ListContainer"></div>
 
           <div class="notebook-summary-card" id="wrongPart5Box">
             <div class="notebook-card-header">
-              <span>✍️ Danh sách câu Song ngữ chép vào Đầu sổ</span>
+              <span>⌨️ Gõ lại câu Part 5 cần nhớ ngay tại đây</span>
               <span class="badge-count" id="wrongCountBadge">0 câu</span>
             </div>
             <div id="wrongPart5Content" class="notebook-card-body">
-              Chị hãy chọn đáp án ở trên, câu nào sai hoặc chị bấm "Lưu vào sổ" sẽ hiện gọn kèm nghĩa tiếng Việt ở đây để chị nhìn chép!
+              Chị chọn đáp án ở trên, câu nào sai hoặc bấm "Lưu" sẽ hiện ô gõ trực tiếp ở đây để chị gõ lại nhớ mặt chữ luôn!
             </div>
           </div>
         </div>
 
-        <!-- NHỊP 2: CHẾ ĐỘ SỔ CHÉP TAY THÔNG MINH -->
+        <!-- NHỊP 2: CHẾ ĐỘ GÕ LẠI BÀI ĐỌC KÍN ĐÁO TỪNG CÂU -->
         <div id="subtab-step2" class="subtab-panel">
           <div class="handwriting-toolbar">
             <label class="toggle-pill highlight-pill">
+              <input type="checkbox" id="toggleTypingBoxes" checked />
+              <span>⌨️ <b>Ô gõ trực tiếp</b></span>
+            </label>
+            <label class="toggle-pill highlight-pill">
               <input type="checkbox" id="toggleBilingual" checked />
-              <span>🇻🇳 <b>Song ngữ từng câu</b></span>
+              <span><b>Song ngữ</b></span>
+            </label>
+            <label class="toggle-pill">
+              <input type="checkbox" id="toggleBlindMode" />
+              <span>👁 <b>Ẩn mẫu Anh</b></span>
             </label>
             <label class="toggle-pill">
               <input type="checkbox" id="toggleSlash" checked />
-              <span>Ngắt cụm <b>/</b></span>
+              <span>Ngắt <b>/</b></span>
             </label>
             <label class="toggle-pill">
               <input type="checkbox" id="toggleSV" checked />
-              <span>Gạch <b>S–V</b></span>
-            </label>
-            <label class="toggle-pill">
-              <input type="checkbox" id="toggleHighlight" checked />
-              <span>Cụm tủ</span>
+              <span><b>S–V</b></span>
             </label>
           </div>
-          <p class="tap-hint">💡 Mỗi câu tiếng Anh đều có dòng <strong>nghĩa tiếng Việt ngay bên dưới</strong>. Chạm vào <strong>cụm chữ màu cam</strong> để tra nhanh cụm đó!</p>
+          <p class="tap-hint">💡 Gõ thẳng câu tiếng Anh vào ô dưới mỗi câu (nhìn tự nhiên như đang nhắn tin/soạn mail công việc). Chữ gõ dở được <strong>tự động lưu</strong>!</p>
 
           <div id="tooltipPopup" class="meaning-toast hidden"></div>
 
           <div id="passagesContainer"></div>
         </div>
 
-        <!-- NHỊP 3: BẢNG KẺ ĐÔI PARAPHRASE & LẬT THẺ FLASHCARD -->
+        <!-- NHỊP 3: BẢNG PARAPHRASE, FLASHCARD & GÕ TỪ ĐỒNG NGHĨA -->
         <div id="subtab-step3" class="subtab-panel">
-          <div class="view-mode-switch">
-            <button class="mode-btn active" id="modeTableBtn">📖 Bảng kẻ 2 cột (Để chép sổ)</button>
-            <button class="mode-btn" id="modeFlashcardBtn">🗂 Lật thẻ Flashcard (Ôn nhanh)</button>
+          <div class="view-mode-switch three-modes">
+            <button class="mode-btn active" id="modeTableBtn">📖 Bảng 2 cột</button>
+            <button class="mode-btn" id="modeTypingParaBtn">⌨️ Luyện gõ từ</button>
+            <button class="mode-btn" id="modeFlashcardBtn">🗂 Flashcard</button>
           </div>
 
           <div id="paraphraseTableWrap"></div>
+          <div id="paraphraseTypingWrap" class="hidden"></div>
 
           <div id="flashcardWrap" class="hidden">
             <div class="flashcard-stage" id="flashcardBox">
@@ -240,29 +251,29 @@
         <div id="scheduleTimelineList" class="timeline-list"></div>
       </section>
 
-      <!-- ==================== TAB 3: TỰ DÁN ĐOẠN VĂN ETS MỚI ĐỂ CHÉP ==================== -->
+      <!-- ==================== TAB 3: TỰ DÁN ĐOẠN VĂN ETS MỚI ĐỂ GÕ ==================== -->
       <section id="tab-studio" class="tab-view">
         <div class="studio-card">
-          <h2 class="section-heading">✨ Máy Ngắt Cụm Tự Động (Dán đề ETS bất kỳ)</h2>
-          <p class="section-sub">Khi chị mở file PDF đề ETS 2023/2024 trên máy tính hoặc chụp ảnh copy chữ trên iPhone, chị chỉ cần dán đoạn văn vào đây — App sẽ <strong>tự động chèn dấu ngắt cụm <code>/</code></strong> trước các giới từ, liên từ, mệnh đề quan hệ để chị ngồi chép tay cực nhàn!</p>
+          <h2 class="section-heading">✨ Dán bài ETS bất kỳ để Tự ngắt cụm & Gõ lại</h2>
+          <p class="section-sub">Chị dán bất kỳ đoạn Email/Bài báo ETS nào vào đây — App sẽ <strong>tự động ngắt cụm <code>/</code> và tạo luôn ô gõ luyện trực tiếp</strong> cho từng đoạn mà không cần chép ra giấy!</p>
 
-          <input type="text" id="customTitleInput" class="text-input" placeholder="Tên đoạn văn (VD: ETS 2024 Test 3 - Câu 155-157)" style="margin-bottom:8px;" />
-          <textarea id="customPassageInput" class="textarea-input" rows="5" placeholder="1. Dán đoạn tiếng Anh chị muốn chép tay vào đây..."></textarea>
-          <textarea id="customViInput" class="textarea-input" rows="4" placeholder="2. (Tùy chọn) Dán bản dịch tiếng Việt tương ứng vào đây để ghép Song ngữ từng đoạn..." style="margin-top:8px;"></textarea>
+          <input type="text" id="customTitleInput" class="text-input" placeholder="Tiêu đề ghi chú (VD: Draft - ETS Test 3 Q155-157)" style="margin-bottom:8px;" />
+          <textarea id="customPassageInput" class="textarea-input" rows="5" placeholder="1. Dán đoạn tiếng Anh chị muốn gõ luyện vào đây..."></textarea>
+          <textarea id="customViInput" class="textarea-input" rows="4" placeholder="2. (Tùy chọn) Dán bản dịch tiếng Việt tương ứng vào đây để ghép Song ngữ..." style="margin-top:8px;"></textarea>
 
           <div class="studio-btn-row">
-            <button class="btn-primary-full" id="analyzeCustomBtn">✂️ Tự động ngắt cụm '/' để chép</button>
-            <button class="btn-secondary-save" id="saveCustomBtn">💾 Lưu vào Sổ</button>
+            <button class="btn-primary-full" id="analyzeCustomBtn">✂️ Xem trước ngắt cụm '/'</button>
+            <button class="btn-secondary-save" id="saveCustomBtn">💾 Lưu & Mở ô gõ</button>
           </div>
 
           <div id="customPreviewBox" class="custom-preview-box hidden">
-            <div class="preview-header">Bản đã ngắt cụm sẵn sàng để chị chép tay:</div>
+            <div class="preview-header">Bản xem trước ngắt cụm:</div>
             <div id="customChunkedOutput" class="passage-reading-box"></div>
           </div>
         </div>
 
         <div class="saved-custom-section">
-          <h3 class="sub-heading">📚 Các đoạn văn riêng chị đã lưu</h3>
+          <h3 class="sub-heading">⌨️ Các đoạn riêng chị đã lưu để gõ luyện</h3>
           <div id="savedPassagesList"></div>
         </div>
       </section>

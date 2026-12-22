@@ -1,4 +1,4 @@
-const CACHE_NAME = 'toeic-reading-450-v2';
+const CACHE_NAME = 'toeic-reading-450-v3';
 const ASSETS = [
   './',
   './index.html',
